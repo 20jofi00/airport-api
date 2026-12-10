@@ -1,0 +1,21 @@
+[project]
+name = "airport-api"
+version = "0.1.0"
+description = "An airport management REST API built with Django REST Framework, PostgreSQL and Docker"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "django>=5.2.20",
+    "django-environ>=0.14.0",
+    "django-filter>=26.1",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
+    "drf-spectacular>=0.30.0",
+    "psycopg[binary]>=3.3.10",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.10.1",
+    "flake8>=7.4.1",
+]

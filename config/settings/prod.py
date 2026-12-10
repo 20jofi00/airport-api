@@ -31,3 +31,6 @@ SECURE_HSTS_PRELOAD = (
 )
 
 
+if os.getenv("DJANGO_TRUST_PROXY_HEADERS", "false").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+

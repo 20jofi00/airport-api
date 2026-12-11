@@ -70,3 +70,36 @@ class Crew(models.Model):
         return f"{self.first_name} {self.last_name}"
 
 
+class Route(models.Model):
+    source = models.ForeignKey(
+        Airport,
+        related_name="departing_routes",
+        on_delete=models.PROTECT,
+    )
+    destination = models.ForeignKey(
+        Airport,
+        related_name="arriving_routes",
+        on_delete=models.PROTECT,
+    )
+    distance = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("source", "destination"),
+                name="unique_route_direction",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(source=models.F("destination")),
+                name="route_airports_must_differ",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(distance__gt=0),
+                name="route_distance_must_be_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source.iata_code} to {self.destination.iata_code}"
+
+

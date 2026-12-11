@@ -103,3 +103,38 @@ class Route(models.Model):
         return f"{self.source.iata_code} to {self.destination.iata_code}"
 
 
+class Flight(models.Model):
+    route = models.ForeignKey(
+        Route,
+        related_name="flights",
+        on_delete=models.PROTECT,
+    )
+    airplane = models.ForeignKey(
+        Airplane,
+        related_name="flights",
+        on_delete=models.PROTECT,
+    )
+    crew = models.ManyToManyField(
+        Crew,
+        related_name="flights",
+        blank=True,
+    )
+    departure_time = models.DateTimeField()
+    arrival_time = models.DateTimeField()
+    price = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ("departure_time", "id")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    arrival_time__gt=models.F("departure_time")
+                ),
+                name="flight_arrival_after_departure",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.route} — {self.departure_time}"
+
+

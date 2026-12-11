@@ -1,6 +1,7 @@
 from django.db import models
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 
 
@@ -181,6 +182,31 @@ class Ticket(models.Model):
                 name="ticket_row_and_seat_must_be_positive",
             ),
         ]
+
+    @staticmethod
+    def validate_seat(row, seat, airplane):
+        errors = {}
+
+        if not 1 <= row <= airplane.rows:
+            errors["row"] = f"Row must be between 1 and {airplane.rows}."
+
+        if not 1 <= seat <= airplane.seats_in_row:
+            errors["seat"] = (
+                f"Seat must be between 1 and {airplane.seats_in_row}."
+            )
+
+        if errors:
+            raise ValidationError(errors)
+
+    def clean(self):
+        super().clean()
+
+        if self.flight_id and self.row is not None and self.seat is not None:
+            self.validate_seat(
+                self.row,
+                self.seat,
+                self.flight.airplane,
+            )
 
     def __str__(self):
         return f"Flight {self.flight_id}: " f"row {self.row}, seat {self.seat}"

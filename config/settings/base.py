@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "user",
     "airport",
+    "rest_framework",
 ]
 
 MIDDLEWARE = [

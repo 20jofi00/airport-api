@@ -1,6 +1,6 @@
 from django.db import models
 
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 
 
 class Airport(models.Model):
@@ -27,5 +27,38 @@ class AirplaneType(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Airplane(models.Model):
+    name = models.CharField(max_length=55)
+    registration_number = models.CharField(max_length=20, unique=True)
+    rows = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    seats_in_row = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)]
+    )
+    airplane_type = models.ForeignKey(
+        AirplaneType,
+        related_name="airplanes",
+        on_delete=models.PROTECT,
+    )
+
+    @property
+    def capacity(self) -> int:
+        return self.rows * self.seats_in_row
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(rows__gt=0) & models.Q(seats_in_row__gt=0)
+                ),
+                name="airplane_seat_dimensions_must_be_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.name} - {self.airplane_type}, {self.registration_number}"
+        )
 
 

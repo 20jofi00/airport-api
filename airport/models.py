@@ -154,3 +154,33 @@ class Order(models.Model):
         return f"Order {self.pk}"
 
 
+class Ticket(models.Model):
+    order = models.ForeignKey(
+        Order,
+        related_name="tickets",
+        on_delete=models.CASCADE,
+    )
+    flight = models.ForeignKey(
+        Flight,
+        related_name="tickets",
+        on_delete=models.PROTECT,
+    )
+    row = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    seat = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    price = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ("flight_id", "row", "seat")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("flight", "row", "seat"),
+                name="unique_seat_per_flight",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(row__gt=0) & models.Q(seat__gt=0),
+                name="ticket_row_and_seat_must_be_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Flight {self.flight_id}: " f"row {self.row}, seat {self.seat}"

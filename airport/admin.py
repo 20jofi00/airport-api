@@ -5,9 +5,11 @@ from airport.models import (
     Airplane,
     AirplaneType,
     Crew,
+    Route,
 )
 
 admin.site.register(Airport)
 admin.site.register(Airplane)
 admin.site.register(AirplaneType)
 admin.site.register(Crew)
+admin.site.register(Route)

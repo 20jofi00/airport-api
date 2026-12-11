@@ -1,5 +1,6 @@
 from django.db import models
 
+from django.conf import settings
 from django.core.validators import MinValueValidator, RegexValidator
 
 
@@ -136,5 +137,20 @@ class Flight(models.Model):
 
     def __str__(self):
         return f"{self.route} — {self.departure_time}"
+
+
+class Order(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="orders",
+        on_delete=models.PROTECT,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "id")
+
+    def __str__(self):
+        return f"Order {self.pk}"
 
 

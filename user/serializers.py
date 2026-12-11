@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -17,3 +19,18 @@ class UserSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         return get_user_model().objects.create_user(**validated_data)
 
+    def validate(self, attrs):
+        user = get_user_model()(
+            email=attrs.get("email", getattr(self.instance, "email", "")),
+        )
+
+        password = attrs.get("password")
+        if password is not None:
+            try:
+                validate_password(password, user=user)
+            except ValidationError as error:
+                raise serializers.ValidationError(
+                    {"password": error.messages}
+                ) from error
+
+        return attrs

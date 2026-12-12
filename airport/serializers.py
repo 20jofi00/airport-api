@@ -249,3 +249,19 @@ class FlightDetailSerializer(FlightSerializer):
         fields = FlightSerializer.Meta.fields + ("taken_places",)
 
 
+class TicketSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ticket
+        fields = (
+            "id",
+            "order",
+            "flight",
+            "row",
+            "seat",
+            "price",
+        )
+
+        read_only_fields = ("id", "order", "price")
+
+
+

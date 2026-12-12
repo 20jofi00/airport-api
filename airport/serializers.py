@@ -98,3 +98,14 @@ class RouteSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class RouteListSerializer(RouteSerializer):
+    source = serializers.SlugRelatedField(
+        read_only=True,
+        slug_field="iata_code",
+    )
+    destination = serializers.SlugRelatedField(
+        read_only=True,
+        slug_field="iata_code",
+    )
+
+

@@ -127,5 +127,29 @@ class FlightSerializer(serializers.ModelSerializer):
             "price",
         )
 
+    def validate(self, attrs):
+        departure_time = attrs.get(
+            "departure_time",
+            getattr(self.instance, "departure_time", None),
+        )
+
+        arrival_time = attrs.get(
+            "arrival_time",
+            getattr(self.instance, "arrival_time", None),
+        )
+        if (
+            departure_time is not None
+            and arrival_time is not None
+            and departure_time >= arrival_time
+        ):
+            raise serializers.ValidationError(
+                {
+                    "arrival_time": (
+                        "Arrival time must be later than departure time."
+                    ),
+                }
+            )
+
+        return attrs
 
 

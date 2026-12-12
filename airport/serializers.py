@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from rest_framework import serializers
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
@@ -408,4 +409,65 @@ class OrderSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def create(self, validated_data):
+        tickets_data = validated_data.pop("tickets")
+        flight_ids = {ticket["flight"].pk for ticket in tickets_data}
 
+        try:
+            with locked_airport_write(
+                Flight, flight_ids=flight_ids
+            ) as locked:
+                flights = locked["flights"]
+
+                if len(flights) != len(flight_ids):
+                    raise serializers.ValidationError(
+                        {"tickets": "One of the flights no longer exists."}
+                    )
+
+                order = Order.objects.create(**validated_data)
+
+                for ticket_data in tickets_data:
+                    flight = flights[ticket_data["flight"].pk]
+
+                    if flight.departure_time <= timezone.now():
+                        raise serializers.ValidationError(
+                            {
+                                "tickets": "One of the flights has already departed."
+                            }
+                        )
+
+                    try:
+                        Ticket.validate_seat(
+                            row=ticket_data["row"],
+                            seat=ticket_data["seat"],
+                            airplane=flight.airplane,
+                        )
+                    except DjangoValidationError as error:
+                        raise serializers.ValidationError(
+                            {"tickets": error.message_dict}
+                        ) from error
+
+                    Ticket.objects.create(
+                        order=order,
+                        flight=flight,
+                        row=ticket_data["row"],
+                        seat=ticket_data["seat"],
+                        price=flight.price,
+                    )
+
+        except IntegrityError as error:
+            cause = error.__cause__
+            constraint = getattr(
+                getattr(cause, "diag", None),
+                "constraint_name",
+                None,
+            )
+
+            if constraint == "unique_seat_per_flight":
+                raise serializers.ValidationError(
+                    {"tickets": "One of the selected seats is already booked."}
+                ) from error
+
+            raise
+
+        return order

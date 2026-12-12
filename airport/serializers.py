@@ -167,6 +167,36 @@ class FlightSerializer(serializers.ModelSerializer):
                 }
             )
 
+        airplane = attrs.get(
+            "airplane",
+            getattr(self.instance, "airplane", None),
+        )
+
+        if (
+            airplane is not None
+            and departure_time is not None
+            and arrival_time is not None
+        ):
+            overlapping_flights = Flight.objects.filter(
+                airplane=airplane,
+                departure_time__lt=arrival_time,
+                arrival_time__gt=departure_time,
+            )
+
+            if self.instance is not None:
+                overlapping_flights = overlapping_flights.exclude(
+                    pk=self.instance.pk,
+                )
+
+            if overlapping_flights.exists():
+                raise serializers.ValidationError(
+                    {
+                        "airplane": (
+                            "This airplane already has a flight "
+                            "during the selected time."
+                        ),
+                    }
+                )
         return attrs
 
 

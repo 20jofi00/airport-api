@@ -222,3 +222,12 @@ class FlightSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class FlightListSerializer(FlightSerializer):
+    route = RouteListSerializer(read_only=True)
+    airplane = serializers.SlugRelatedField(read_only=True, slug_field="name")
+    tickets_available = serializers.IntegerField(read_only=True)
+
+    class Meta(FlightSerializer.Meta):
+        fields = FlightSerializer.Meta.fields + ("tickets_available",)
+
+

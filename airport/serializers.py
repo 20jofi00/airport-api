@@ -331,4 +331,24 @@ class OrderSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "user")
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        places = set()
+
+        for ticket in attrs["tickets"]:
+            place = (
+                ticket["flight"].pk,
+                ticket["row"],
+                ticket["seat"],
+            )
+
+            if place in places:
+                raise serializers.ValidationError(
+                    {"tickets": "The same seat appears more than once."}
+                )
+
+            places.add(place)
+
+        return attrs
+
 

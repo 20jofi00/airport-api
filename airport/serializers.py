@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 
-from airport.models import Airport, Airplane, AirplaneType
+from airport.models import Airport, Airplane, AirplaneType, Ticket
 
 
 class AirportSerializer(serializers.ModelSerializer):
@@ -30,5 +30,30 @@ class AirplaneSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "capacity")
 
+    def validate(self, attrs):
+        airplane = self.instance
+
+        if airplane is None:
+            return attrs
+
+        rows = attrs.get("rows", airplane.rows)
+        seats_in_row = attrs.get("seats_in_row", airplane.seats_in_row)
+
+        changed = (
+            rows != airplane.rows or seats_in_row != airplane.seats_in_row
+        )
+
+        if (
+            changed
+            and Ticket.objects.filter(
+                flight__airplane=airplane,
+            ).exists()
+        ):
+            raise serializers.ValidationError(
+                "Cannot change the seating layout of an airplane "
+                "with booked tickets."
+            )
+
+        return attrs
 
 

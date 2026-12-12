@@ -132,6 +132,20 @@ class RouteSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
+        if self.instance is not None:
+            changed = any(
+                field in attrs
+                and attrs[field] != getattr(self.instance, field)
+                for field in ("source", "destination")
+            )
+            if changed and Ticket.objects.filter(
+                flight__route=self.instance,
+            ).exists():
+                raise serializers.ValidationError(
+                    "Cannot change the direction of a route "
+                    "with booked tickets."
+                )
+
         source = attrs.get(
             "source",
             getattr(self.instance, "source", None),

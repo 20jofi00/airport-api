@@ -237,3 +237,15 @@ class TakenPlaceSerializer(serializers.ModelSerializer):
         fields = ("row", "seat")
 
 
+class FlightDetailSerializer(FlightSerializer):
+    route = RouteDetail(read_only=True)
+    airplane = AirplaneSerializer(read_only=True)
+    crew = serializers.StringRelatedField(many=True)
+    taken_places = TakenPlaceSerializer(
+        source="tickets", many=True, read_only=True
+    )
+
+    class Meta(FlightSerializer.Meta):
+        fields = FlightSerializer.Meta.fields + ("taken_places",)
+
+

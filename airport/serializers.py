@@ -109,3 +109,8 @@ class RouteListSerializer(RouteSerializer):
     )
 
 
+class RouteDetail(RouteSerializer):
+    source = AirportSerializer(read_only=True)
+    destination = AirportSerializer(read_only=True)
+
+

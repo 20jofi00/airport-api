@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 
-from airport.models import Airport, Airplane, AirplaneType, Ticket
+from airport.models import Airport, Airplane, AirplaneType, Crew, Ticket
 
 
 class AirportSerializer(serializers.ModelSerializer):
@@ -55,5 +55,15 @@ class AirplaneSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+
+class CrewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Crew
+        fields = (
+            "id",
+            "first_name",
+            "last_name",
+        )
 
 

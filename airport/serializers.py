@@ -231,3 +231,9 @@ class FlightListSerializer(FlightSerializer):
         fields = FlightSerializer.Meta.fields + ("tickets_available",)
 
 
+class TakenPlaceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ticket
+        fields = ("row", "seat")
+
+

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 
 
@@ -263,5 +264,28 @@ class TicketSerializer(serializers.ModelSerializer):
 
         read_only_fields = ("id", "order", "price")
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+
+        flight = attrs.get(
+            "flight",
+            getattr(self.instance, "flight", None),
+        )
+        row = attrs.get("row", getattr(self.instance, "row", None))
+        seat = attrs.get("seat", getattr(self.instance, "seat", None))
+
+        if flight is not None and row is not None and seat is not None:
+            try:
+                Ticket.validate_seat(
+                    row=row,
+                    seat=seat,
+                    airplane=flight.airplane,
+                )
+            except DjangoValidationError as error:
+                raise serializers.ValidationError(
+                    error.message_dict
+                ) from error
+
+        return attrs
 
 

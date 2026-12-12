@@ -68,7 +68,9 @@ class LockedWriteSerializerMixin:
             return super().update(fresh, self.validate(values))
 
 
-class AirplaneSerializer(serializers.ModelSerializer):
+class AirplaneSerializer(
+    LockedWriteSerializerMixin, serializers.ModelSerializer
+):
     class Meta:
         model = Airplane
         fields = (

@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 
+from airport.locking import locked_airport_write
 
 from airport.models import (
     Airport,
@@ -25,6 +26,46 @@ class AirplaneTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = AirplaneType
         fields = ("id", "name")
+
+
+class LockedWriteSerializerMixin:
+    def _fresh_values(self, values, locked):
+        values = dict(values)
+        if self.Meta.model is Flight:
+            for field, collection in (
+                ("route", "routes"),
+                ("airplane", "airplanes"),
+            ):
+                if field in values:
+                    obj = locked[collection].get(values[field].pk)
+                    if obj is None:
+                        raise serializers.ValidationError(
+                            {field: "The selected object no longer exists."}
+                        )
+                    values[field] = obj
+        return values
+
+    def create(self, validated_data):
+        with locked_airport_write(
+            self.Meta.model, values=validated_data
+        ) as locked:
+            values = self._fresh_values(validated_data, locked)
+            return super().create(self.validate(values))
+
+    def update(self, instance, validated_data):
+        with locked_airport_write(
+            self.Meta.model,
+            pk=instance.pk,
+            values=validated_data,
+        ) as locked:
+            fresh = locked["instance"]
+            if fresh is None:
+                raise serializers.ValidationError(
+                    "The object no longer exists."
+                )
+            self.instance = fresh
+            values = self._fresh_values(validated_data, locked)
+            return super().update(fresh, self.validate(values))
 
 
 class AirplaneSerializer(serializers.ModelSerializer):

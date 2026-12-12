@@ -129,6 +129,28 @@ class FlightSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
+        flight = self.instance
+        protected_fields = (
+            "route",
+            "airplane",
+            "departure_time",
+            "arrival_time",
+        )
+
+        if flight is not None:
+            changed_fields = [
+                field
+                for field in protected_fields
+                if field in attrs and attrs[field] != getattr(flight, field)
+            ]
+
+            if changed_fields and flight.tickets.exists():
+                raise serializers.ValidationError(
+                    {
+                        field: "Cannot change this field after tickets are booked"
+                        for field in changed_fields
+                    }
+                )
         departure_time = attrs.get(
             "departure_time",
             getattr(self.instance, "departure_time", None),

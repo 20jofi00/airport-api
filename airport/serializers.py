@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.utils import timezone
 
 
 from airport.models import Airport, Airplane, AirplaneType, Crew, Route, Flight, Ticket
@@ -137,6 +138,22 @@ class FlightSerializer(serializers.ModelSerializer):
             "arrival_time",
             getattr(self.instance, "arrival_time", None),
         )
+        now = timezone.now()
+
+        departure_changed = (
+            self.instance is None
+            or departure_time != self.instance.departure_time
+        )
+
+        if (
+            departure_time is not None
+            and departure_changed
+            and departure_time <= now
+        ):
+            raise serializers.ValidationError(
+                {"departure_time": "Departure time must be in the future."}
+            )
+
         if (
             departure_time is not None
             and arrival_time is not None

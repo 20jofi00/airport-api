@@ -3,7 +3,16 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 
 
-from airport.models import Airport, Airplane, AirplaneType, Crew, Route, Flight, Ticket
+from airport.models import (
+    Airport,
+    Airplane,
+    AirplaneType,
+    Crew,
+    Route,
+    Flight,
+    Order,
+    Ticket,
+)
 
 
 class AirportSerializer(serializers.ModelSerializer):
@@ -307,5 +316,19 @@ class TicketSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    tickets = TicketSerializer(many=True, allow_empty=False)
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "user",
+            "created_at",
+            "tickets",
+        )
+        read_only_fields = ("id", "user")
 
 

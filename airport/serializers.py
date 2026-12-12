@@ -286,6 +286,12 @@ class TicketSerializer(serializers.ModelSerializer):
                     error.message_dict
                 ) from error
 
+        now = timezone.now()
+
+        if flight is not None and flight.departure_time <= now:
+            raise serializers.ValidationError(
+                {"flight": "This flight has already departed."}
+            )
         return attrs
 
 

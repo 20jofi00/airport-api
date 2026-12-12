@@ -121,7 +121,7 @@ class CrewSerializer(serializers.ModelSerializer):
         )
 
 
-class RouteSerializer(serializers.ModelSerializer):
+class RouteSerializer(LockedWriteSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = Route
         fields = (

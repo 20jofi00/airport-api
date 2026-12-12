@@ -77,5 +77,24 @@ class RouteSerializer(serializers.ModelSerializer):
             "distance",
         )
 
+    def validate(self, attrs):
+        source = attrs.get(
+            "source",
+            getattr(self.instance, "source", None),
+        )
+        destination = attrs.get(
+            "destination",
+            getattr(self.instance, "destination", None),
+        )
+
+        if source is not None and source == destination:
+            raise serializers.ValidationError(
+                {
+                    "destination": (
+                        "Departure and destination airports must differ."
+                    ),
+                }
+            )
+        return attrs
 
 

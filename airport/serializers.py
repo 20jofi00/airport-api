@@ -182,7 +182,7 @@ class RouteDetail(RouteSerializer):
     destination = AirportSerializer(read_only=True)
 
 
-class FlightSerializer(serializers.ModelSerializer):
+class FlightSerializer(LockedWriteSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = Flight
         fields = (

@@ -292,6 +292,20 @@ class TicketSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"flight": "This flight has already departed."}
             )
+        taken = Ticket.objects.filter(
+            flight=flight,
+            row=row,
+            seat=seat,
+        )
+
+        if self.instance is not None:
+            taken = taken.exclude(pk=self.instance.pk)
+
+        if taken.exists():
+            raise serializers.ValidationError(
+                {"seat": "This seat is already booked."}
+            )
+
         return attrs
 
 

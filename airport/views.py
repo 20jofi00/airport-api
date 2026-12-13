@@ -45,7 +45,7 @@ class CrewViewSet(viewsets.ModelViewSet):
 
 class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = RouteSerializer
-    queryset = Route.objects.all()
+    queryset = Route.objects.select_related("source", "destination")
 
     def get_serializer_class(self):
         if self.action == "retrieve":

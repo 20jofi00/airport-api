@@ -139,9 +139,12 @@ class RouteSerializer(LockedWriteSerializerMixin, serializers.ModelSerializer):
                 and attrs[field] != getattr(self.instance, field)
                 for field in ("source", "destination")
             )
-            if changed and Ticket.objects.filter(
-                flight__route=self.instance,
-            ).exists():
+            if (
+                changed
+                and Ticket.objects.filter(
+                    flight__route=self.instance,
+                ).exists()
+            ):
                 raise serializers.ValidationError(
                     "Cannot change the direction of a route "
                     "with booked tickets."
@@ -183,7 +186,9 @@ class RouteDetailSerializer(RouteSerializer):
     destination = AirportSerializer(read_only=True)
 
 
-class FlightSerializer(LockedWriteSerializerMixin, serializers.ModelSerializer):
+class FlightSerializer(
+    LockedWriteSerializerMixin, serializers.ModelSerializer
+):
     class Meta:
         model = Flight
         fields = (
@@ -414,9 +419,7 @@ class OrderSerializer(serializers.ModelSerializer):
         flight_ids = {ticket["flight"].pk for ticket in tickets_data}
 
         try:
-            with locked_airport_write(
-                Flight, flight_ids=flight_ids
-            ) as locked:
+            with locked_airport_write(Flight, flight_ids=flight_ids) as locked:
                 flights = locked["flights"]
 
                 if len(flights) != len(flight_ids):

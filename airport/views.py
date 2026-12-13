@@ -3,8 +3,8 @@ from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 
-from airport.models import Airport, AirplaneType, Airplane, Crew
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer
+from airport.models import Airport, AirplaneType, Airplane, Crew, Route
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer
 
 
 class ProtectedDeleteMixin:
@@ -41,5 +41,11 @@ class AirplaneViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
 class CrewViewSet(viewsets.ModelViewSet):
     serializer_class = CrewSerializer
     queryset = Crew.objects.all()
+
+
+class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+    serializer_class = RouteSerializer
+    queryset = Route.objects.all()
+
 
 

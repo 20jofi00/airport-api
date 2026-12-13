@@ -1,11 +1,32 @@
 from rest_framework import mixins, viewsets
 from django.db.models import Count, F
+from rest_framework.permissions import IsAuthenticated
 from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 
-from airport.models import Airport, AirplaneType, Airplane, Crew, Route, Flight
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer, FlightListSerializer, FlightDetailSerializer
+from airport.models import (
+    Airport,
+    AirplaneType,
+    Airplane,
+    Crew,
+    Route,
+    Flight,
+    Order,
+)
+from airport.serializers import (
+    AirportSerializer,
+    AirplaneTypeSerializer,
+    AirplaneSerializer,
+    CrewSerializer,
+    RouteSerializer,
+    RouteListSerializer,
+    RouteDetailSerializer,
+    FlightSerializer,
+    FlightListSerializer,
+    FlightDetailSerializer,
+    OrderSerializer,
+)
 
 
 class ProtectedDeleteMixin:
@@ -93,4 +114,19 @@ class FlightViewSet(
 
         return queryset
 
+
+class OrderViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = OrderSerializer
+    queryset = Order.objects.all()
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        return queryset.filter(
+            user=self.request.user,
+        )
 

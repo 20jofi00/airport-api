@@ -3,8 +3,8 @@ from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 
-from airport.models import Airport, AirplaneType
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer
+from airport.models import Airport, AirplaneType, Airplane
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer
 
 
 class ProtectedDeleteMixin:
@@ -31,5 +31,10 @@ class AirportViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
 class AirplaneTypeViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirplaneTypeSerializer
     queryset = AirplaneType.objects.all()
+
+
+class AirplaneViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
+    serializer_class = AirplaneSerializer
+    queryset = Airplane.objects.all()
 
 

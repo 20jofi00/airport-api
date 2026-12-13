@@ -1,10 +1,10 @@
-from rest_framework import viewsets
+from rest_framework import mixins, viewsets
 from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 
-from airport.models import Airport, AirplaneType, Airplane, Crew, Route
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer
+from airport.models import Airport, AirplaneType, Airplane, Crew, Route, Flight
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer
 
 
 class ProtectedDeleteMixin:
@@ -53,5 +53,18 @@ class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
         if self.action == "list":
             return RouteListSerializer
         return RouteSerializer
+
+
+class FlightViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = FlightSerializer
+    queryset = Flight.objects.all()
+
+
 
 

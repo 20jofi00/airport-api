@@ -1,10 +1,11 @@
 from rest_framework import mixins, viewsets
+from django.db.models import Count, F
 from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 
 from airport.models import Airport, AirplaneType, Airplane, Crew, Route, Flight
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer, FlightListSerializer
 
 
 class ProtectedDeleteMixin:
@@ -65,6 +66,22 @@ class FlightViewSet(
     serializer_class = FlightSerializer
     queryset = Flight.objects.all()
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return FlightListSerializer
+        return FlightSerializer
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.action == "list":
+            queryset = queryset.annotate(
+                tickets_available=(
+                    F("airplane__rows") * F("airplane__seats_in_row")
+                    - Count("tickets")
+                )
+            )
+
+        return queryset
 
 

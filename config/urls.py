@@ -8,4 +8,9 @@ urlpatterns = [
         include("user.urls"),
         name="user",
     ),
+    path(
+        "api/airport/",
+        include("airport.urls"),
+        name="airport",
+    ),
 ]

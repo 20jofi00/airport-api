@@ -178,7 +178,7 @@ class RouteListSerializer(RouteSerializer):
     )
 
 
-class RouteDetail(RouteSerializer):
+class RouteDetailSerializer(RouteSerializer):
     source = AirportSerializer(read_only=True)
     destination = AirportSerializer(read_only=True)
 
@@ -306,7 +306,7 @@ class TakenPlaceSerializer(serializers.ModelSerializer):
 
 
 class FlightDetailSerializer(FlightSerializer):
-    route = RouteDetail(read_only=True)
+    route = RouteDetailSerializer(read_only=True)
     airplane = AirplaneSerializer(read_only=True)
     crew = serializers.StringRelatedField(many=True)
     taken_places = TakenPlaceSerializer(

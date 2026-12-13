@@ -64,7 +64,11 @@ class FlightViewSet(
     viewsets.GenericViewSet,
 ):
     serializer_class = FlightSerializer
-    queryset = Flight.objects.all()
+    queryset = Flight.objects.select_related(
+        "route__source",
+        "route__destination",
+        "airplane",
+    ).prefetch_related("crew")
 
     def get_serializer_class(self):
         if self.action == "retrieve":

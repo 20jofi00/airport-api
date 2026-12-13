@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 from airport.models import Airport, AirplaneType, Airplane, Crew, Route, Flight
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer, FlightListSerializer
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer, FlightSerializer, FlightListSerializer, FlightDetailSerializer
 
 
 class ProtectedDeleteMixin:
@@ -67,6 +67,8 @@ class FlightViewSet(
     queryset = Flight.objects.all()
 
     def get_serializer_class(self):
+        if self.action == "retrieve":
+            return FlightDetailSerializer
         if self.action == "list":
             return FlightListSerializer
         return FlightSerializer
@@ -81,6 +83,9 @@ class FlightViewSet(
                     - Count("tickets")
                 )
             )
+
+        if self.action == "retrieve":
+            queryset = queryset.prefetch_related("tickets")
 
         return queryset
 

@@ -123,7 +123,7 @@ class OrderViewSet(
     viewsets.GenericViewSet,
 ):
     serializer_class = OrderSerializer
-    queryset = Order.objects.all()
+    queryset = Order.objects.prefetch_related("tickets")
     permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):

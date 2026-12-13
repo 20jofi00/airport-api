@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 from airport.models import Airport, AirplaneType, Airplane, Crew, Route
-from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer
+from airport.serializers import AirportSerializer, AirplaneTypeSerializer, AirplaneSerializer, CrewSerializer, RouteSerializer, RouteListSerializer, RouteDetailSerializer
 
 
 class ProtectedDeleteMixin:
@@ -48,6 +48,8 @@ class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     queryset = Route.objects.all()
 
     def get_serializer_class(self):
+        if self.action == "retrieve":
+            return RouteDetailSerializer
         if self.action == "list":
             return RouteListSerializer
         return RouteSerializer

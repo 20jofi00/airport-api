@@ -22,3 +22,56 @@ view airport data and manage their own orders.
 
 Flights cannot be deleted through the API.
 
+## Requirements
+
+- Git.
+- Docker and Docker Compose.
+- Python 3.10 or newer for secret generation and local development.
+- uv for local development checks.
+
+## Run with Docker
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/20jofi00/airport-api.git
+cd airport-api
+```
+
+Create environment files on the first setup:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item .env.db.example .env.db
+```
+
+Generate a secret key:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Paste the generated value into `DJANGO_SECRET_KEY` in `.env`.
+
+Replace `POSTGRES_PASSWORD` in `.env.db` with your own password.
+
+Keep `POSTGRES_HOST=db` when running the application through Docker Compose.
+
+Start the project:
+
+```powershell
+docker compose up --build -d
+```
+
+Database migrations run automatically when the application starts.
+
+Create an administrator:
+
+```powershell
+docker compose exec app python manage.py createsuperuser
+```
+
+The database starts without sample airport data. Add airports,
+airplane types, airplanes, routes and flights through the admin panel
+or the API using a staff account.
+

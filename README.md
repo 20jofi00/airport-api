@@ -75,3 +75,21 @@ The database starts without sample airport data. Add airports,
 airplane types, airplanes, routes and flights through the admin panel
 or the API using a staff account.
 
+## Flight filters
+
+```http
+GET /api/airport/flights/?source=1
+GET /api/airport/flights/?destination=2
+GET /api/airport/flights/?departure_date=2026-12-20
+```
+
+Filters can be combined:
+
+```http
+GET /api/airport/flights/?source=1&destination=2&departure_date=2026-12-20
+```
+
+`source` and `destination` are airport IDs.
+
+Departure dates use the `YYYY-MM-DD` format and UTC.
+

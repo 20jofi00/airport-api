@@ -12,7 +12,12 @@ class FlightFilter(filters.FilterSet):
         field_name="route__destination",
         queryset=Airport.objects.all(),
     )
+    departure_date = filters.DateFilter(
+        field_name="departure_time",
+        lookup_expr="date",
+        input_formats=["%Y-%m-%d"],
+    )
 
     class Meta:
         model = Flight
-        fields = ("source", "destination")
+        fields = ("source", "destination", "departure_date")

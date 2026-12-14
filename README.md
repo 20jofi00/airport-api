@@ -75,6 +75,58 @@ The database starts without sample airport data. Add airports,
 airplane types, airplanes, routes and flights through the admin panel
 or the API using a staff account.
 
+## Authentication
+
+Register a user:
+
+```http
+POST /api/user/register/
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "user@example.com",
+  "password": "Strong-pass-4827!"
+}
+```
+
+Get tokens:
+
+```http
+POST /api/user/token/
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "user@example.com",
+  "password": "Strong-pass-4827!"
+}
+```
+
+Use the returned access token in requests:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+In Swagger, click **Authorize** and paste only the access token,
+without the `Bearer` prefix.
+
+Refresh an access token:
+
+```http
+POST /api/user/token/refresh/
+Content-Type: application/json
+```
+
+```json
+{
+  "refresh": "YOUR_REFRESH_TOKEN"
+}
+```
+
 ## Main endpoints
 
 | Endpoint                       | Purpose                     |

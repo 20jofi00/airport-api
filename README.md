@@ -75,6 +75,26 @@ The database starts without sample airport data. Add airports,
 airplane types, airplanes, routes and flights through the admin panel
 or the API using a staff account.
 
+## Main endpoints
+
+| Endpoint                       | Purpose                     |
+| ------------------------------ | --------------------------- |
+| `/api/user/register/`          | Register a user             |
+| `/api/user/token/`             | Get JWT tokens              |
+| `/api/user/token/refresh/`     | Refresh an access token     |
+| `/api/user/token/verify/`      | Verify a token              |
+| `/api/user/me/`                | View or update your profile |
+| `/api/airport/airports/`       | Airports                    |
+| `/api/airport/airplane-types/` | Airplane types              |
+| `/api/airport/airplanes/`      | Airplanes                   |
+| `/api/airport/crew/`           | Crew members                |
+| `/api/airport/routes/`         | Routes                      |
+| `/api/airport/flights/`        | Flights                     |
+| `/api/airport/orders/`         | Your orders                 |
+
+Individual resources use an ID, for example:
+`/api/airport/flights/1/`.
+
 ## Flight filters
 
 ```http

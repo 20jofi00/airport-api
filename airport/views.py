@@ -120,7 +120,7 @@ class FlightViewSet(
         if self.action == "retrieve":
             queryset = queryset.prefetch_related("tickets")
 
-        return queryset
+        return queryset.order_by("departure_time", "id")
 
 
 class OrderViewSet(

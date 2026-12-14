@@ -4,6 +4,9 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+
+from airport.filters import FlightFilter
 
 from airport.models import (
     Airport,
@@ -84,12 +87,15 @@ class FlightViewSet(
     mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
+
     serializer_class = FlightSerializer
     queryset = Flight.objects.select_related(
         "route__source",
         "route__destination",
         "airplane",
     ).prefetch_related("crew")
+    filter_backends = (DjangoFilterBackend,)
+    filterset_class = FlightFilter
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -122,6 +128,7 @@ class OrderViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
+
     serializer_class = OrderSerializer
     queryset = Order.objects.prefetch_related("tickets")
     permission_classes = (IsAuthenticated,)

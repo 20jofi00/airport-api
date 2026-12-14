@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "user",
     "airport",
     "rest_framework",
+    "django_filters",
 ]
 
 MIDDLEWARE = [
@@ -111,3 +112,4 @@ REST_FRAMEWORK = {
         "user.permissions.IsAdminOrIfAuthenticatedReadOnly",
     ],
 }
+

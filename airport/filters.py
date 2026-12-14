@@ -8,7 +8,11 @@ class FlightFilter(filters.FilterSet):
         field_name="route__source",
         queryset=Airport.objects.all(),
     )
+    destination = filters.ModelChoiceFilter(
+        field_name="route__destination",
+        queryset=Airport.objects.all(),
+    )
 
     class Meta:
         model = Flight
-        fields = ("source",)
+        fields = ("source", "destination")

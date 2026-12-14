@@ -93,3 +93,15 @@ GET /api/airport/flights/?source=1&destination=2&departure_date=2026-12-20
 
 Departure dates use the `YYYY-MM-DD` format and UTC.
 
+## Pagination
+
+Lists contain 10 records per page by default.
+
+```http
+GET /api/airport/flights/?page=2
+GET /api/airport/flights/?page_size=20
+```
+
+The maximum page size is 100. Responses contain `count`, `next`,
+`previous` and `results`.
+

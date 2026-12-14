@@ -50,27 +50,29 @@ class ProtectedDeleteMixin:
 
 class AirportViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirportSerializer
-    queryset = Airport.objects.all()
+    queryset = Airport.objects.order_by("id")
 
 
 class AirplaneTypeViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirplaneTypeSerializer
-    queryset = AirplaneType.objects.all()
+    queryset = AirplaneType.objects.order_by("id")
 
 
 class AirplaneViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirplaneSerializer
-    queryset = Airplane.objects.all()
+    queryset = Airplane.objects.order_by("id")
 
 
 class CrewViewSet(viewsets.ModelViewSet):
     serializer_class = CrewSerializer
-    queryset = Crew.objects.all()
+    queryset = Crew.objects.order_by("id")
 
 
 class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = RouteSerializer
-    queryset = Route.objects.select_related("source", "destination")
+    queryset = Route.objects.select_related("source", "destination").order_by(
+        "id"
+    )
 
     def get_serializer_class(self):
         if self.action == "retrieve":

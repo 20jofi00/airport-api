@@ -96,6 +96,13 @@ class FlightViewSet(
     mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
+    """
+    View flights and available seats.
+
+    Creating and updating flights requires staff access.
+    After tickets are booked, the route, airplane and flight
+    times cannot be changed. Flight deletion is not supported.
+    """
 
     serializer_class = FlightSerializer
     queryset = Flight.objects.select_related(

@@ -145,6 +145,12 @@ class OrderViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
+    """
+    View, create and cancel your own orders.
+
+    Cancelling an order deletes its tickets and releases the seats.
+    Orders belonging to other users are not accessible.
+    """
 
     serializer_class = OrderSerializer
     queryset = Order.objects.prefetch_related("tickets")

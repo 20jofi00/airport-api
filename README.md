@@ -16,6 +16,7 @@ Built with Python, Django REST Framework, PostgreSQL and Docker.
 - Creating orders with multiple tickets.
 - Viewing and cancelling your own orders.
 - Pagination.
+- Swagger documentation.
 
 Staff users can manage airport data. Regular authenticated users can
 view airport data and manage their own orders.
@@ -74,6 +75,12 @@ docker compose exec app python manage.py createsuperuser
 The database starts without sample airport data. Add airports,
 airplane types, airplanes, routes and flights through the admin panel
 or the API using a staff account.
+
+## URLs
+
+- Swagger: http://localhost:8008/api/docs/
+- OpenAPI schema: http://localhost:8008/api/schema/
+- Admin panel: http://localhost:8008/admin/
 
 ## Authentication
 

@@ -11,6 +11,24 @@ class UserTests(APITestCase):
         self.register_url = reverse("user:create")
         self.profile_url = reverse("user:manage")
 
+    def test_register_user(self):
+        response = self.client.post(
+            self.register_url,
+            {
+                "email": "new@example.com",
+                "password": "New-pass-6392!",
+                "is_staff": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        user = User.objects.get(email="new@example.com")
+        self.assertTrue(user.check_password("New-pass-6392!"))
+        self.assertFalse(user.is_staff)
+        self.assertNotIn("password", response.data)
+
     def test_reject_weak_password(self):
         response = self.client.post(
             self.register_url,

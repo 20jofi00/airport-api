@@ -116,3 +116,17 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Airport API",
+    "DESCRIPTION": (
+        "API for searching flights and booking tickets.\n\n"
+        "Get an access token at /api/user/token/ and paste it "
+        "into Authorize without the Bearer prefix.\n\n"
+        "Authenticated users can view airport data and manage "
+        "their own orders. Only staff users can create, update "
+        "or delete airport data. Flights cannot be deleted.\n\n"
+        "Dates are in UTC. Lists contain 10 records per page "
+        "by default. The maximum page_size is 100."
+    ),
+    "VERSION": "0.1.0",
+}

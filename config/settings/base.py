@@ -129,4 +129,5 @@ SPECTACULAR_SETTINGS = {
         "by default. The maximum page_size is 100."
     ),
     "VERSION": "0.1.0",
+    "COMPONENT_SPLIT_REQUEST": True,
 }

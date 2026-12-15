@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "airport",
     "rest_framework",
     "django_filters",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -112,5 +113,6 @@ REST_FRAMEWORK = {
         "user.permissions.IsAdminOrIfAuthenticatedReadOnly",
     ],
     "DEFAULT_PAGINATION_CLASS": "airport.pagination.AirportPagination",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

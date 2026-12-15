@@ -5,6 +5,7 @@ from django.db.models.deletion import ProtectedError
 from rest_framework import status
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
 
 from airport.filters import FlightFilter
 
@@ -48,26 +49,31 @@ class ProtectedDeleteMixin:
             )
 
 
+@extend_schema(tags=["Airports"])
 class AirportViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirportSerializer
     queryset = Airport.objects.order_by("id")
 
 
+@extend_schema(tags=["Airplane types"])
 class AirplaneTypeViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirplaneTypeSerializer
     queryset = AirplaneType.objects.order_by("id")
 
 
+@extend_schema(tags=["Airplanes"])
 class AirplaneViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = AirplaneSerializer
     queryset = Airplane.objects.order_by("id")
 
 
+@extend_schema(tags=["Crew"])
 class CrewViewSet(viewsets.ModelViewSet):
     serializer_class = CrewSerializer
     queryset = Crew.objects.order_by("id")
 
 
+@extend_schema(tags=["Routes"])
 class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
     serializer_class = RouteSerializer
     queryset = Route.objects.select_related("source", "destination").order_by(
@@ -82,6 +88,7 @@ class RouteViewSet(ProtectedDeleteMixin, viewsets.ModelViewSet):
         return RouteSerializer
 
 
+@extend_schema(tags=["Flights"])
 class FlightViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -123,6 +130,7 @@ class FlightViewSet(
         return queryset.order_by("departure_time", "id")
 
 
+@extend_schema(tags=["Orders"])
 class OrderViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,

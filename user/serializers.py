@@ -43,3 +43,17 @@ class UserSerializer(serializers.ModelSerializer):
                 ) from error
 
         return attrs
+
+    def validate_email(self, value):
+        email = get_user_model().objects.normalize_email(value)
+        users = get_user_model().objects.filter(email__iexact=email)
+
+        if self.instance is not None:
+            users = users.exclude(pk=self.instance.pk)
+
+        if users.exists():
+            raise serializers.ValidationError(
+                "User with this email already exists."
+            )
+
+        return email

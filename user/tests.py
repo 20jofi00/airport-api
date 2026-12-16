@@ -107,3 +107,19 @@ class UserTests(APITestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "changed@example.com")
         self.assertFalse(self.user.is_staff)
+
+    def test_update_password(self):
+        self.client.force_authenticate(self.user)
+
+        response = self.client.patch(
+            self.profile_url,
+            {"password": "Changed-pass-7159!"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Changed-pass-7159!"))
+        self.assertFalse(self.user.check_password("Old-pass-4827!"))
+        self.assertNotIn("password", response.data)

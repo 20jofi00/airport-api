@@ -58,6 +58,24 @@ class Airplane(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+
+        if not self.pk:
+            return
+
+        old_airplane = Airplane.objects.get(pk=self.pk)
+        changed = (
+            self.rows != old_airplane.rows
+            or self.seats_in_row != old_airplane.seats_in_row
+        )
+
+        if changed and Ticket.objects.filter(flight__airplane=self).exists():
+            raise ValidationError(
+                "Cannot change the seating layout of an airplane "
+                "with booked tickets."
+            )
+
     def __str__(self):
         return (
             f"{self.name} - {self.airplane_type}, {self.registration_number}"
@@ -101,6 +119,7 @@ class Route(models.Model):
             ),
         ]
 
+
     def __str__(self):
         return f"{self.source.iata_code} to {self.destination.iata_code}"
 
@@ -135,6 +154,7 @@ class Flight(models.Model):
                 name="flight_arrival_after_departure",
             ),
         ]
+
 
     def __str__(self):
         return f"{self.route} — {self.departure_time}"

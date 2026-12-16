@@ -23,6 +23,18 @@ view airport data and manage their own orders.
 
 Flights cannot be deleted through the API.
 
+## Booking rules
+
+- A seat can be booked only once for the same flight.
+- Rows and seats must fit the airplane's seating layout.
+- The same seat cannot appear twice in one order.
+- Tickets cannot be booked for departed flights.
+- Ticket prices are copied from the flights when an order is created.
+- An invalid ticket prevents the entire order from being created.
+- Cancelling an order deletes its tickets and releases the seats.
+- Booked flights cannot have their route, airplane or flight times changed.
+- The seating layout of an airplane with booked tickets cannot be changed.
+
 ## Requirements
 
 - Git.
@@ -183,4 +195,42 @@ GET /api/airport/flights/?page_size=20
 
 The maximum page size is 100. Responses contain `count`, `next`,
 `previous` and `results`.
+
+## Create an order
+
+Use existing flight IDs and available seats:
+
+```http
+POST /api/airport/orders/
+Content-Type: application/json
+```
+
+```json
+{
+  "tickets": [
+    {
+      "flight": 1,
+      "row": 3,
+      "seat": 2
+    },
+    {
+      "flight": 1,
+      "row": 3,
+      "seat": 3
+    }
+  ]
+}
+```
+
+The user, order and ticket prices are assigned automatically.
+
+Rows and seats start at 1.
+
+Cancel your order:
+
+```http
+DELETE /api/airport/orders/1/
+```
+
+A successful cancellation returns `204 No Content`.
 

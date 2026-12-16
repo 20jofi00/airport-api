@@ -49,6 +49,7 @@ Clone the repository:
 ```powershell
 git clone https://github.com/20jofi00/airport-api.git
 cd airport-api
+git switch develop
 ```
 
 Create environment files on the first setup:

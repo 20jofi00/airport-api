@@ -260,3 +260,17 @@ class AirportTests(APITestCase):
         self.assertEqual(ticket.row, 1)
         self.assertEqual(ticket.seat, 1)
         self.assertEqual(ticket.price, self.flight.price)
+
+    def test_list_only_own_orders(self):
+        own_order = Order.objects.create(user=self.user)
+        other_user = User.objects.create_user(email="other@example.com")
+        Order.objects.create(user=other_user)
+
+        response = self.client.get(self.orders_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(
+            response.data["results"][0]["id"],
+            own_order.id,
+        )

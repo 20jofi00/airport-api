@@ -91,11 +91,15 @@ or the API using a staff account.
 
 ## URLs
 
+- Browsable API login: http://localhost:8008/api-auth/login/
 - Swagger: http://localhost:8008/api/docs/
 - OpenAPI schema: http://localhost:8008/api/schema/
 - Admin panel: http://localhost:8008/admin/
 
 ## Authentication
+
+To use the Browsable API, sign in at
+http://localhost:8008/api-auth/login/ with your email and password.
 
 Register a user:
 

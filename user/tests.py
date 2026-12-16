@@ -89,3 +89,21 @@ class UserTests(APITestCase):
         response = self.client.get(self.profile_url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_update_email_without_staff_access(self):
+        self.client.force_authenticate(self.user)
+
+        response = self.client.patch(
+            self.profile_url,
+            {
+                "email": "changed@example.com",
+                "is_staff": True,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "changed@example.com")
+        self.assertFalse(self.user.is_staff)

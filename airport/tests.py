@@ -104,6 +104,20 @@ class AirportTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertTrue(Airport.objects.filter(iata_code="BER").exists())
 
+    def test_staff_cannot_delete_flight(self):
+        self.user.is_staff = True
+        self.user.save()
+
+        response = self.client.delete(
+            reverse("airport:flight-detail", args=[self.flight.id])
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+        self.assertTrue(Flight.objects.filter(id=self.flight.id).exists())
+
     def test_filter_flights_by_source(self):
         response = self.client.get(
             self.flights_url,

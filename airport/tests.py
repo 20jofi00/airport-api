@@ -118,6 +118,27 @@ class AirportTests(APITestCase):
         )
         self.assertTrue(Flight.objects.filter(id=self.flight.id).exists())
 
+    def test_reject_arrival_before_departure(self):
+        self.user.is_staff = True
+        self.user.save()
+        departure = timezone.now() + timedelta(days=3)
+
+        response = self.client.post(
+            self.flights_url,
+            {
+                "route": self.flight.route_id,
+                "airplane": self.airplane.id,
+                "departure_time": departure.isoformat(),
+                "arrival_time": (departure - timedelta(hours=1)).isoformat(),
+                "price": 1000,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("arrival_time", response.data)
+        self.assertEqual(Flight.objects.count(), 2)
+
     def test_filter_flights_by_source(self):
         response = self.client.get(
             self.flights_url,

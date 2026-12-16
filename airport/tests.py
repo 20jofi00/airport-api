@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from airport.models import Airplane, AirplaneType, Airport, Flight, Route
+from airport.models import Airplane, AirplaneType, Airport, Crew, Flight, Route
 
 User = get_user_model()
 
@@ -146,3 +146,26 @@ class AirportTests(APITestCase):
             response.data["results"][0]["id"],
             self.flight.id,
         )
+
+    def test_crew_pagination(self):
+        for number in range(12):
+            Crew.objects.create(
+                first_name=f"Person {number}",
+                last_name="Test",
+            )
+
+        response = self.client.get(reverse("airport:crew-list"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 12)
+        self.assertEqual(len(response.data["results"]), 10)
+        self.assertIsNotNone(response.data["next"])
+
+        response = self.client.get(
+            reverse("airport:crew-list"),
+            {"page": 2},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["results"]), 2)
+        self.assertIsNone(response.data["next"])

@@ -234,3 +234,12 @@ DELETE /api/airport/orders/1/
 
 A successful cancellation returns `204 No Content`.
 
+## Common errors
+
+- `400`: invalid data, unavailable seats or invalid booking.
+- `401`: missing or invalid authentication.
+- `403`: insufficient permissions.
+- `404`: missing resource or an order belonging to another user.
+- `409`: an airport, airplane type, airplane or route cannot be deleted
+  because other records reference it.
+

@@ -243,3 +243,15 @@ A successful cancellation returns `204 No Content`.
 - `409`: an airport, airplane type, airplane or route cannot be deleted
   because other records reference it.
 
+## Tests
+
+After changing the code, rebuild the application image:
+
+```powershell
+docker compose up --build -d app
+docker compose exec app python manage.py test user airport
+```
+
+Tests cover users, permissions, flight validation, filters,
+pagination and orders.
+

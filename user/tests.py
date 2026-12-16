@@ -61,6 +61,30 @@ class UserTests(APITestCase):
         self.assertIn("password", response.data)
         self.assertFalse(User.objects.filter(email="new@example.com").exists())
 
+    def test_use_access_token_to_get_profile(self):
+        response = self.client.post(
+            reverse("user:token_obtain_pair"),
+            {
+                "email": self.user.email,
+                "password": "Old-pass-4827!",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION="Bearer " + response.data["access"]
+        )
+        response = self.client.get(self.profile_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["id"], self.user.id)
+        self.assertEqual(response.data["email"], self.user.email)
+        self.assertNotIn("password", response.data)
+
     def test_guest_cannot_get_profile(self):
         response = self.client.get(self.profile_url)
 

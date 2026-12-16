@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from airport.models import Airplane, AirplaneType, Airport, Crew, Flight, Route
+from airport.models import Airplane, AirplaneType, Airport, Crew, Flight, Order, Route
 
 User = get_user_model()
 
@@ -17,6 +17,8 @@ class AirportTests(APITestCase):
         self.client.force_authenticate(self.user)
 
         self.flights_url = reverse("airport:flight-list")
+        self.orders_url = reverse("airport:order-list")
+
         self.source = Airport.objects.create(
             name="Boryspil",
             city="Kyiv",
@@ -228,3 +230,33 @@ class AirportTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 2)
         self.assertIsNone(response.data["next"])
+
+    def test_create_order(self):
+        other_user = User.objects.create_user(email="other@example.com")
+
+        response = self.client.post(
+            self.orders_url,
+            {
+                "user": other_user.id,
+                "tickets": [
+                    {
+                        "flight": self.flight.id,
+                        "row": 1,
+                        "seat": 1,
+                        "price": 1,
+                    }
+                ],
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        order = Order.objects.get(id=response.data["id"])
+        self.assertEqual(order.user, self.user)
+
+        ticket = order.tickets.get()
+        self.assertEqual(ticket.flight, self.flight)
+        self.assertEqual(ticket.row, 1)
+        self.assertEqual(ticket.seat, 1)
+        self.assertEqual(ticket.price, self.flight.price)

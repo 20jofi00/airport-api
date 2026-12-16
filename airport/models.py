@@ -172,6 +172,25 @@ class Flight(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+
+        if not self.pk:
+            return
+
+        old_flight = Flight.objects.get(pk=self.pk)
+        changed = (
+            self.route_id != old_flight.route_id
+            or self.airplane_id != old_flight.airplane_id
+            or self.departure_time != old_flight.departure_time
+            or self.arrival_time != old_flight.arrival_time
+        )
+
+        if changed and self.tickets.exists():
+            raise ValidationError(
+                "Cannot change the route, airplane or times "
+                "of a flight with booked tickets."
+            )
 
     def __str__(self):
         return f"{self.route} — {self.departure_time}"

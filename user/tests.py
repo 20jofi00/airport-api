@@ -10,6 +10,10 @@ class UserTests(APITestCase):
     def setUp(self):
         self.register_url = reverse("user:create")
         self.profile_url = reverse("user:manage")
+        self.user = User.objects.create_user(
+            email="user@example.com",
+            password="Old-pass-4827!",
+        )
 
     def test_register_user(self):
         response = self.client.post(
@@ -28,6 +32,20 @@ class UserTests(APITestCase):
         self.assertTrue(user.check_password("New-pass-6392!"))
         self.assertFalse(user.is_staff)
         self.assertNotIn("password", response.data)
+
+    def test_reject_duplicate_email(self):
+        response = self.client.post(
+            self.register_url,
+            {
+                "email": self.user.email,
+                "password": "New-pass-6392!",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", response.data)
+        self.assertEqual(User.objects.count(), 1)
 
     def test_reject_weak_password(self):
         response = self.client.post(

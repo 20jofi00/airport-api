@@ -139,6 +139,30 @@ class AirportTests(APITestCase):
         self.assertIn("arrival_time", response.data)
         self.assertEqual(Flight.objects.count(), 2)
 
+    def test_reject_overlapping_flight(self):
+        self.user.is_staff = True
+        self.user.save()
+
+        response = self.client.post(
+            self.flights_url,
+            {
+                "route": self.flight.route_id,
+                "airplane": self.airplane.id,
+                "departure_time": (
+                    self.flight.departure_time + timedelta(minutes=30)
+                ).isoformat(),
+                "arrival_time": (
+                    self.flight.arrival_time + timedelta(hours=1)
+                ).isoformat(),
+                "price": 1000,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("airplane", response.data)
+        self.assertEqual(Flight.objects.count(), 2)
+
     def test_filter_flights_by_source(self):
         response = self.client.get(
             self.flights_url,

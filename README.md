@@ -278,3 +278,20 @@ docker compose exec app python manage.py makemigrations --check --dry-run
 docker compose exec app python manage.py spectacular --validate --file /tmp/schema.yml
 ```
 
+## Useful Docker commands
+
+View application logs:
+
+```powershell
+docker compose logs --tail=80 app
+```
+
+Stop the project:
+
+```powershell
+docker compose down
+```
+
+The PostgreSQL data volume is preserved.
+
+This Docker configuration runs Django's development server.

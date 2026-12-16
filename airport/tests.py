@@ -274,3 +274,15 @@ class AirportTests(APITestCase):
             response.data["results"][0]["id"],
             own_order.id,
         )
+
+    def test_cannot_access_another_users_order(self):
+        other_user = User.objects.create_user(email="other@example.com")
+        order = Order.objects.create(user=other_user)
+        url = reverse("airport:order-detail", args=[order.id])
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertTrue(Order.objects.filter(id=order.id).exists())

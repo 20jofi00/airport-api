@@ -333,3 +333,20 @@ class AirportTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(Order.objects.count(), 1)
         self.assertEqual(Ticket.objects.count(), 1)
+
+    def test_reject_duplicate_seats_in_order(self):
+        response = self.client.post(
+            self.orders_url,
+            {
+                "tickets": [
+                    {"flight": self.flight.id, "row": 1, "seat": 1},
+                    {"flight": self.flight.id, "row": 1, "seat": 1},
+                ]
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tickets", response.data)
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertEqual(Ticket.objects.count(), 0)

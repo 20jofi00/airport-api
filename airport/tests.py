@@ -6,7 +6,16 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from airport.models import Airplane, AirplaneType, Airport, Crew, Flight, Order, Route
+from airport.models import (
+    Airplane,
+    AirplaneType,
+    Airport,
+    Crew,
+    Flight,
+    Order,
+    Route,
+    Ticket,
+)
 
 User = get_user_model()
 
@@ -286,3 +295,21 @@ class AirportTests(APITestCase):
         response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertTrue(Order.objects.filter(id=order.id).exists())
+
+    def test_cancel_order(self):
+        order = Order.objects.create(user=self.user)
+        ticket = Ticket.objects.create(
+            order=order,
+            flight=self.flight,
+            row=1,
+            seat=1,
+            price=self.flight.price,
+        )
+
+        response = self.client.delete(
+            reverse("airport:order-detail", args=[order.id])
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Order.objects.filter(id=order.id).exists())
+        self.assertFalse(Ticket.objects.filter(id=ticket.id).exists())

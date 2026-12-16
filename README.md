@@ -255,3 +255,26 @@ docker compose exec app python manage.py test user airport
 Tests cover users, permissions, flight validation, filters,
 pagination and orders.
 
+## Local code checks
+
+Install development dependencies:
+
+```powershell
+uv sync --python 3.10
+```
+
+Run checks:
+
+```powershell
+uv run black --check .
+uv run flake8 .
+```
+
+## Django and schema checks
+
+```powershell
+docker compose exec app python manage.py check
+docker compose exec app python manage.py makemigrations --check --dry-run
+docker compose exec app python manage.py spectacular --validate --file /tmp/schema.yml
+```
+

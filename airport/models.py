@@ -119,6 +119,23 @@ class Route(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+
+        if not self.pk:
+            return
+
+        old_route = Route.objects.get(pk=self.pk)
+        changed = (
+            self.source_id != old_route.source_id
+            or self.destination_id != old_route.destination_id
+        )
+
+        if changed and Ticket.objects.filter(flight__route=self).exists():
+            raise ValidationError(
+                "Cannot change the direction of a route "
+                "with booked tickets."
+            )
 
     def __str__(self):
         return f"{self.source.iata_code} to {self.destination.iata_code}"

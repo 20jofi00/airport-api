@@ -370,3 +370,18 @@ class AirportTests(APITestCase):
         self.assertIn("row", response.data["tickets"][0])
         self.assertIn("seat", response.data["tickets"][0])
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_reject_ticket_for_departed_flight(self):
+        self.flight.departure_time = timezone.now() - timedelta(hours=2)
+        self.flight.arrival_time = timezone.now() - timedelta(hours=1)
+        self.flight.save()
+
+        response = self.client.post(
+            self.orders_url,
+            {"tickets": [{"flight": self.flight.id, "row": 1, "seat": 1}]},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("flight", response.data["tickets"][0])
+        self.assertEqual(Order.objects.count(), 0)

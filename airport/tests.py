@@ -313,3 +313,23 @@ class AirportTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Order.objects.filter(id=order.id).exists())
         self.assertFalse(Ticket.objects.filter(id=ticket.id).exists())
+
+    def test_reject_booked_seat(self):
+        order = Order.objects.create(user=self.user)
+        Ticket.objects.create(
+            order=order,
+            flight=self.flight,
+            row=1,
+            seat=1,
+            price=self.flight.price,
+        )
+
+        response = self.client.post(
+            self.orders_url,
+            {"tickets": [{"flight": self.flight.id, "row": 1, "seat": 1}]},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(Ticket.objects.count(), 1)

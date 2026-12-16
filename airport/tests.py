@@ -1,10 +1,12 @@
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from airport.models import Airport
+from airport.models import Airplane, AirplaneType, Airport, Flight, Route
 
 User = get_user_model()
 
@@ -15,6 +17,53 @@ class AirportTests(APITestCase):
         self.client.force_authenticate(self.user)
 
         self.flights_url = reverse("airport:flight-list")
+        self.source = Airport.objects.create(
+            name="Boryspil",
+            city="Kyiv",
+            country="Ukraine",
+            iata_code="KBP",
+        )
+        self.destination = Airport.objects.create(
+            name="Chopin",
+            city="Warsaw",
+            country="Poland",
+            iata_code="WAW",
+        )
+        airplane_type = AirplaneType.objects.create(name="Passenger")
+        self.airplane = Airplane.objects.create(
+            name="Boeing 737",
+            registration_number="UR-TEST",
+            rows=5,
+            seats_in_row=4,
+            airplane_type=airplane_type,
+        )
+        route = Route.objects.create(
+            source=self.source,
+            destination=self.destination,
+            distance=700,
+        )
+        return_route = Route.objects.create(
+            source=self.destination,
+            destination=self.source,
+            distance=700,
+        )
+
+        departure = timezone.now() + timedelta(days=1)
+
+        self.flight = Flight.objects.create(
+            route=route,
+            airplane=self.airplane,
+            departure_time=departure,
+            arrival_time=departure + timedelta(hours=2),
+            price=1000,
+        )
+        self.return_flight = Flight.objects.create(
+            route=return_route,
+            airplane=self.airplane,
+            departure_time=departure + timedelta(days=1),
+            arrival_time=departure + timedelta(days=1, hours=2),
+            price=1200,
+        )
 
     def test_guest_cannot_list_flights(self):
         self.client.force_authenticate(user=None)
@@ -54,3 +103,16 @@ class AirportTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertTrue(Airport.objects.filter(iata_code="BER").exists())
+
+    def test_filter_flights_by_source(self):
+        response = self.client.get(
+            self.flights_url,
+            {"source": self.source.id},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(
+            response.data["results"][0]["id"],
+            self.flight.id,
+        )

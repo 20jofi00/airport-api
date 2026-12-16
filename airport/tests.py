@@ -36,3 +36,21 @@ class AirportTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(Airport.objects.filter(iata_code="BER").exists())
+
+    def test_staff_can_create_airport(self):
+        self.user.is_staff = True
+        self.user.save()
+
+        response = self.client.post(
+            reverse("airport:airport-list"),
+            {
+                "name": "Berlin Brandenburg",
+                "city": "Berlin",
+                "country": "Germany",
+                "iata_code": "BER",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Airport.objects.filter(iata_code="BER").exists())

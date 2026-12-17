@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
+from django.forms import modelform_factory
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -385,3 +386,18 @@ class AirportTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("flight", response.data["tickets"][0])
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_admin_rejects_overlapping_flight(self):
+        form_class = modelform_factory(Flight, fields="__all__")
+        form = form_class(
+            data={
+                "route": self.flight.route_id,
+                "airplane": self.airplane.pk,
+                "departure_time": self.flight.departure_time,
+                "arrival_time": self.flight.arrival_time,
+                "price": 1000,
+            }
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("airplane", form.errors)

@@ -172,8 +172,32 @@ class Flight(models.Model):
             ),
         ]
 
+    @staticmethod
+    def has_overlap(airplane_id, departure, arrival, pk=None):
+        if not all((airplane_id, departure, arrival)):
+            return False
+
+        return (
+            Flight.objects.filter(
+                airplane_id=airplane_id,
+                departure_time__lt=arrival,
+                arrival_time__gt=departure,
+            )
+            .exclude(pk=pk)
+            .exists()
+        )
+
     def clean(self):
         super().clean()
+        if self.has_overlap(
+            self.airplane_id,
+            self.departure_time,
+            self.arrival_time,
+            self.pk,
+        ):
+            raise ValidationError(
+                {"airplane": "This airplane already has a flight."}
+            )
 
         if not self.pk:
             return

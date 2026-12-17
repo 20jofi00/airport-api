@@ -267,31 +267,15 @@ class FlightSerializer(
             getattr(self.instance, "airplane", None),
         )
 
-        if (
-            airplane is not None
-            and departure_time is not None
-            and arrival_time is not None
+        if Flight.has_overlap(
+            airplane.pk if airplane else None,
+            departure_time,
+            arrival_time,
+            flight.pk if flight else None,
         ):
-            overlapping_flights = Flight.objects.filter(
-                airplane=airplane,
-                departure_time__lt=arrival_time,
-                arrival_time__gt=departure_time,
+            raise serializers.ValidationError(
+                {"airplane": "This airplane already has a flight."}
             )
-
-            if self.instance is not None:
-                overlapping_flights = overlapping_flights.exclude(
-                    pk=self.instance.pk,
-                )
-
-            if overlapping_flights.exists():
-                raise serializers.ValidationError(
-                    {
-                        "airplane": (
-                            "This airplane already has a flight "
-                            "during the selected time."
-                        ),
-                    }
-                )
         return attrs
 
 
